@@ -1,0 +1,1735 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Single-page community reference tool for Carvera and Carvera Air Fusion 360 tool presets.">
+  <title>Carvera Community Tool Library</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090d16;
+      --panel: #111a2c;
+      --panel2: #162238;
+      --text: #edf3ff;
+      --muted: #a5b4d0;
+      --soft: #7f8ba5;
+      --line: rgba(255,255,255,.12);
+      --line2: rgba(255,255,255,.08);
+      --accent: #6bd3ff;
+      --accent2: #8ff0c4;
+      --warn: #ffc36b;
+      --bad: #ff7777;
+      --good: #8ff0c4;
+      --shadow: 0 22px 60px rgba(0,0,0,.42);
+      --radius: 18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(107,211,255,.14), transparent 34rem),
+        radial-gradient(circle at 92% 6%, rgba(143,240,196,.09), transparent 30rem),
+        linear-gradient(180deg, #090d16 0%, #0b1020 100%);
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: var(--sans);
+      background: transparent;
+      line-height: 1.45;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    button, input, select { font: inherit; }
+
+    button {
+      min-height: 40px;
+      padding: 10px 13px;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      cursor: pointer;
+      transition: transform .08s ease, border-color .15s ease, background .15s ease;
+    }
+
+    button:hover {
+      border-color: rgba(107,211,255,.55);
+      background: linear-gradient(180deg, rgba(107,211,255,.16), rgba(255,255,255,.04));
+    }
+
+    button:active { transform: translateY(1px); }
+
+    button.primary {
+      border-color: rgba(107,211,255,.45);
+      background: linear-gradient(135deg, rgba(107,211,255,.24), rgba(143,240,196,.13));
+      font-weight: 740;
+    }
+
+    button.ghost {
+      background: rgba(255,255,255,.035);
+      color: var(--muted);
+    }
+
+    button.small {
+      min-height: 30px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      font-size: 12px;
+    }
+
+    .icon-button {
+      width: 38px;
+      height: 38px;
+      min-height: 38px;
+      padding: 0;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 999px;
+      font-size: 22px;
+      line-height: 1;
+      background: rgba(255,255,255,.04);
+    }
+
+    input, select {
+      width: 100%;
+      min-height: 40px;
+      padding: 9px 11px;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel2);
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: rgba(107,211,255,.7);
+      box-shadow: 0 0 0 3px rgba(107,211,255,.12);
+    }
+
+    label {
+      display: block;
+      margin: 0 0 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: .02em;
+    }
+
+    .wrap {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.4fr .9fr;
+      gap: 18px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+
+    .hero-main, .hero-side, .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.028));
+      box-shadow: var(--shadow);
+    }
+
+    .hero-main {
+      min-height: 210px;
+      padding: 26px;
+    }
+
+    .eyebrow {
+      margin-bottom: 10px;
+      color: var(--accent2);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 880px;
+      font-size: clamp(30px, 4.8vw, 58px);
+      line-height: .98;
+      letter-spacing: -.055em;
+    }
+
+    .lead {
+      max-width: 930px;
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .hero-side {
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .metric {
+      padding: 14px;
+      border: 1px solid var(--line2);
+      border-radius: 15px;
+      background: rgba(255,255,255,.035);
+    }
+
+    .metric .k {
+      margin-bottom: 4px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      font-size: 12px;
+    }
+
+    .metric .v {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -.03em;
+    }
+
+    .metric.wide { grid-column: 1 / -1; }
+
+    .status {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--warn);
+      box-shadow: 0 0 0 4px rgba(255,195,107,.13);
+    }
+
+    .dot.good {
+      background: var(--good);
+      box-shadow: 0 0 0 4px rgba(143,240,196,.12);
+    }
+
+    .dot.bad {
+      background: var(--bad);
+      box-shadow: 0 0 0 4px rgba(255,119,119,.12);
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel { padding: 16px; }
+
+    .sticky {
+      position: sticky;
+      top: 16px;
+      z-index: 5;
+    }
+
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title h2 {
+      margin: 0;
+      font-size: 15px;
+      letter-spacing: -.01em;
+    }
+
+    .panel-title span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .filters {
+      display: grid;
+      gap: 11px;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .checkline {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .checkline input {
+      width: 16px;
+      height: 16px;
+      min-height: unset;
+      accent-color: var(--accent);
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .notice {
+      margin-top: 14px;
+      padding: 12px;
+      color: #ffe0a3;
+      border: 1px solid rgba(255,195,107,.22);
+      border-radius: 14px;
+      background: rgba(255,195,107,.08);
+      font-size: 12px;
+    }
+
+    .hint {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .content { min-width: 0; }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .result-count {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .result-count strong { color: var(--text); }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .table-shell {
+      max-height: calc(100vh - 112px);
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(13,20,36,.82);
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      min-width: 1040px;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line2);
+      text-align: left;
+      vertical-align: top;
+      font-size: 13px;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      color: #d8e7ff;
+      background: #17233a;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      white-space: nowrap;
+      font-size: 11px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    th:first-child, td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+    }
+
+    td:first-child { background: rgba(13,20,36,.98); }
+    th:first-child { z-index: 6; background: #17233a; }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background .12s ease;
+    }
+
+    tbody tr:hover { background: rgba(107,211,255,.07); }
+
+    .tool-name {
+      color: #fff;
+      font-weight: 760;
+      line-height: 1.25;
+    }
+
+    .sub {
+      margin-top: 2px;
+      color: var(--soft);
+      font-size: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      color: #d8f5ff;
+      border: 1px solid rgba(107,211,255,.24);
+      border-radius: 999px;
+      background: rgba(107,211,255,.10);
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .badge.green {
+      color: #dcffee;
+      border-color: rgba(143,240,196,.22);
+      background: rgba(143,240,196,.09);
+    }
+
+    .num {
+      font-family: var(--mono);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .muted { color: var(--muted); }
+
+    .empty-state {
+      padding: 34px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    dialog {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      color: var(--text);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      padding: 0;
+    }
+
+    dialog::backdrop {
+      background: rgba(0,0,0,.68);
+      backdrop-filter: blur(4px);
+    }
+
+    .info-dialog {
+      width: min(860px, calc(100vw - 32px));
+    }
+
+    .detail-dialog {
+      width: min(960px, calc(100vw - 28px));
+      max-height: min(86vh, 920px);
+      overflow: hidden;
+    }
+
+    .dialog-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .dialog-head h2 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.25;
+    }
+
+    .dialog-title-meta {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .dialog-body {
+      max-height: calc(86vh - 76px);
+      overflow: auto;
+      padding: 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .dialog-body code {
+      color: var(--accent2);
+      font-family: var(--mono);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .detail-card {
+      min-height: 76px;
+      padding: 12px;
+      border: 1px solid var(--line2);
+      border-radius: 14px;
+      background: rgba(255,255,255,.035);
+    }
+
+    .detail-card .name {
+      color: var(--soft);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      font-size: 11px;
+    }
+
+    .detail-card .value {
+      margin-top: 5px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 800;
+      word-break: break-word;
+    }
+
+    .detail-section { margin-top: 18px; }
+
+    .detail-section h3 {
+      margin: 0 0 9px;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .kv-table {
+      width: 100%;
+      display: grid;
+      overflow: hidden;
+      border: 1px solid var(--line2);
+      border-radius: 14px;
+    }
+
+    .kv-row {
+      display: grid;
+      grid-template-columns: minmax(180px, .65fr) minmax(0, 1fr);
+      border-bottom: 1px solid var(--line2);
+    }
+
+    .kv-row:last-child { border-bottom: 0; }
+
+    .kv-key, .kv-value {
+      min-width: 0;
+      padding: 9px 11px;
+    }
+
+    .kv-key {
+      color: var(--soft);
+      background: rgba(255,255,255,.025);
+    }
+
+    .kv-value {
+      color: var(--text);
+      font-family: var(--mono);
+      overflow-wrap: anywhere;
+    }
+
+    .detail-actions {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .source-list {
+      display: grid;
+      gap: 7px;
+      margin: 12px 0 0;
+    }
+
+    .source-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      padding-bottom: 7px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line2);
+      font-size: 12px;
+    }
+
+    .source-item:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .source-item strong {
+      color: var(--text);
+      font-weight: 680;
+    }
+
+    .local-drop {
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px dashed rgba(255,255,255,.22);
+      border-radius: 15px;
+      background: rgba(255,255,255,.03);
+    }
+
+    .local-drop input {
+      min-height: unset;
+      margin-top: 10px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 50;
+      display: none;
+      max-width: min(420px, calc(100vw - 44px));
+      padding: 12px 14px;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(22,34,56,.96);
+      box-shadow: var(--shadow);
+      font-size: 13px;
+    }
+
+    .toast.show { display: block; }
+
+    @media (max-width: 1180px) {
+      .hero, .tool-grid { grid-template-columns: 1fr; }
+      .sticky { position: static; }
+      .table-shell { max-height: none; }
+    }
+
+    @media (max-width: 760px) {
+      .wrap { padding: 16px; }
+      .hero-main { padding: 18px; }
+      .hero-side { grid-template-columns: 1fr 1fr; }
+      .filter-row, .button-row { grid-template-columns: 1fr; }
+      .topbar { grid-template-columns: 1fr; }
+      .actions { justify-content: flex-start; }
+      .detail-grid { grid-template-columns: 1fr 1fr; }
+      .kv-row { grid-template-columns: 1fr; }
+      .kv-key { padding-bottom: 4px; }
+      .kv-value { padding-top: 4px; }
+    }
+
+    @media (max-width: 520px) {
+      .hero-side { grid-template-columns: 1fr; }
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <section class="hero-main">
+        <div class="eyebrow">Community reference tool</div>
+        <h1>Carvera Community Tool Library</h1>
+        <p class="lead">
+          Searchable single-page reference for Carvera and Carvera Air Fusion 360 tool presets.
+          Filter by material, tool category and diameter, switch between metric and imperial display,
+          then open a row to inspect the complete machining parameters.
+        </p>
+        <div class="hero-actions">
+          <button class="primary" id="reloadBtn" type="button">Reload online presets</button>
+          <button class="ghost" id="openSourcesBtn" type="button">Data sources</button>
+          <button class="ghost" id="openHelpBtn" type="button">Usage notes</button>
+        </div>
+      </section>
+
+      <aside class="hero-side" aria-label="Library summary">
+        <div class="metric">
+          <div class="k">Preset rows</div>
+          <div class="v" id="statRows">—</div>
+        </div>
+        <div class="metric">
+          <div class="k">Unique tools</div>
+          <div class="v" id="statTools">—</div>
+        </div>
+        <div class="metric">
+          <div class="k">Materials</div>
+          <div class="v" id="statMaterials">—</div>
+        </div>
+        <div class="metric">
+          <div class="k">Files</div>
+          <div class="v" id="statFiles">7</div>
+        </div>
+        <div class="metric wide">
+          <div class="k">Data status</div>
+          <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Waiting for data</span></div>
+        </div>
+      </aside>
+    </header>
+
+    <main class="tool-grid">
+      <aside class="panel sticky">
+        <div class="panel-title">
+          <h2>Filters</h2>
+          <span id="activeFilterCount">0 active</span>
+        </div>
+
+        <section class="filters" aria-label="Tool filters">
+          <div>
+            <label for="unitMode">Display units</label>
+            <select id="unitMode">
+              <option value="metric">Metric: mm / mm/min</option>
+              <option value="imperial">Imperial: inch / IPM</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="searchBox">Search</label>
+            <input id="searchBox" type="search" autocomplete="off" placeholder="aluminum, o flute, 1/8, 3.175, engraving…">
+          </div>
+
+          <div>
+            <label for="materialFilter">Material preset</label>
+            <select id="materialFilter"><option value="">All materials</option></select>
+          </div>
+
+          <div>
+            <label for="categoryFilter">Tool category</label>
+            <select id="categoryFilter"><option value="">All categories</option></select>
+          </div>
+
+          <div class="filter-row">
+            <div>
+              <label for="diameterFilter">Diameter</label>
+              <select id="diameterFilter"><option value="">All diameters</option></select>
+            </div>
+            <div>
+              <label for="fluteFilter">Flutes</label>
+              <select id="fluteFilter"><option value="">Any</option></select>
+            </div>
+          </div>
+
+          <label class="checkline" for="onlyProductLinks">
+            <input id="onlyProductLinks" type="checkbox">
+            Show only rows with product links
+          </label>
+
+          <div class="button-row">
+            <button id="resetBtn" type="button">Reset filters</button>
+            <button id="copyLinkBtn" type="button">Copy view link</button>
+          </div>
+        </section>
+
+        <section class="notice">
+          These are community/Fusion presets, not guaranteed safe defaults. Always validate with a test cut,
+          especially on small machines, thin tools, unknown stock, long stick-out or poor workholding.
+        </section>
+
+        <section class="hint">
+          Tip: click any table row to open the full tool preset details. Imperial values are calculated from the metric source data.
+        </section>
+      </aside>
+
+      <section class="content">
+        <div class="topbar">
+          <div class="result-count" id="resultCount">Loading tool presets…</div>
+          <div class="actions">
+            <button class="small ghost" id="compactBtn" type="button">Toggle compact table</button>
+          </div>
+        </div>
+
+        <section class="table-shell" aria-label="Tool preset table">
+          <table id="toolTable">
+            <thead>
+              <tr>
+                <th data-sort="description">Tool</th>
+                <th data-sort="preset">Material</th>
+                <th data-sort="family">Category</th>
+                <th data-sort="diameterNum" id="diameterHeader">Ø mm</th>
+                <th data-sort="flutesNum">Flutes</th>
+                <th data-sort="spindleNum">RPM</th>
+                <th data-sort="feedCuttingNum" id="feedHeader">Feed</th>
+                <th data-sort="feedPlungeNum" id="plungeHeader">Plunge</th>
+                <th data-sort="feedRampNum" id="rampHeader">Ramp</th>
+                <th data-sort="stepdownNum" id="stepdownHeader">Stepdown</th>
+                <th data-sort="stepoverNum" id="stepoverHeader">Stepover</th>
+                <th data-sort="feedPerToothNum" id="fzHeader">fz</th>
+                <th data-sort="surfaceSpeedNum" id="vcHeader">Vc</th>
+                <th data-sort="coolant">Coolant</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="14" class="empty-state">Loading online presets…</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="detailDialog" class="detail-dialog">
+    <div class="dialog-head">
+      <div>
+        <h2 id="detailTitle">Tool details</h2>
+        <div class="dialog-title-meta" id="detailMeta"></div>
+      </div>
+      <button class="icon-button" id="closeDetailBtn" type="button" aria-label="Close details">×</button>
+    </div>
+    <div class="dialog-body" id="detailBody"></div>
+  </dialog>
+
+  <dialog id="sourcesDialog" class="info-dialog">
+    <div class="dialog-head">
+      <div>
+        <h2>Data sources</h2>
+        <div class="dialog-title-meta">Online CSV files and local fallback import.</div>
+      </div>
+      <button class="icon-button" id="closeSourcesBtn" type="button" aria-label="Close data sources">×</button>
+    </div>
+    <div class="dialog-body">
+      <p>
+        This page loads the official CSV exports from the Carvera Community Profiles repository.
+        The app reads all listed files, normalizes the relevant Fusion 360 tool fields and keeps the raw row
+        metadata for traceability.
+      </p>
+      <div class="source-list" id="sourceList"></div>
+      <div class="local-drop">
+        <strong>Offline / fallback import</strong><br>
+        If online loading is blocked, download the CSV files from the repository and load them here.
+        Multiple files can be selected at once.
+        <input id="localFiles" type="file" multiple accept=".csv,text/csv">
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="helpDialog" class="info-dialog">
+    <div class="dialog-head">
+      <div>
+        <h2>Usage notes</h2>
+        <div class="dialog-title-meta">How to interpret the preset values.</div>
+      </div>
+      <button class="icon-button" id="closeHelpBtn" type="button" aria-label="Close usage notes">×</button>
+    </div>
+    <div class="dialog-body">
+      <p><strong>Recommended workflow:</strong> choose the material preset first, then select the tool category and diameter. Click a result row to open detailed values.</p>
+      <p><strong>Units:</strong> the source files are metric. Metric view displays <code>mm</code>, <code>mm/min</code>, <code>mm/tooth</code> and <code>m/min</code>. Imperial view calculates <code>inch</code>, <code>IPM</code>, <code>inch/tooth</code> and <code>SFM</code>.</p>
+      <p><strong>Imperial fractions:</strong> common tool dimensions are displayed as fractions such as <code>1/8″</code> when the converted value is close to a standard fractional inch. Otherwise the tool shows a decimal inch value.</p>
+      <p><strong>Data quality:</strong> the source CSV exports may contain extra columns or slightly malformed rows. This tool imports them tolerantly, keeps the known Fusion fields and reports warnings in the source list.</p>
+      <p><strong>Safety:</strong> these values are starting references. Reduce engagement for questionable setups. Workholding, runout, chip evacuation and tool stick-out matter more than the table can know.</p>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    "use strict";
+
+    const SOURCES = [
+      { family: "Ball Endmills", file: "Makera Ball Endmills.csv", url: "https://raw.githubusercontent.com/Carvera-Community/Carvera_Community_Profiles/main/CAM_Post_Processors/Fusion360-profiles/Tool%20Files/csv/Makera%20Ball%20Endmills.csv" },
+      { family: "Corn Bits", file: "Makera Corn Bits.csv", url: "https://raw.githubusercontent.com/Carvera-Community/Carvera_Community_Profiles/main/CAM_Post_Processors/Fusion360-profiles/Tool%20Files/csv/Makera%20Corn%20Bits.csv" },
+      { family: "Drill Bits", file: "Makera Drill Bits.csv", url: "https://raw.githubusercontent.com/Carvera-Community/Carvera_Community_Profiles/main/CAM_Post_Processors/Fusion360-profiles/Tool%20Files/csv/Makera%20Drill%20Bits.csv" },
+      { family: "Engraving Bits", file: "Makera Engraving Bits.csv", url: "https://raw.githubusercontent.com/Carvera-Community/Carvera_Community_Profiles/main/CAM_Post_Processors/Fusion360-profiles/Tool%20Files/csv/Makera%20Engraving%20Bits.csv" },
+      { family: "O Flute Bits", file: "Makera O Flute Bits.csv", url: "https://raw.githubusercontent.com/Carvera-Community/Carvera_Community_Profiles/main/CAM_Post_Processors/Fusion360-profiles/Tool%20Files/csv/Makera%20O%20Flute%20Bits.csv" },
+      { family: "Other Tools", file: "Makera Other Tools.csv", url: "https://raw.githubusercontent.com/Carvera-Community/Carvera_Community_Profiles/main/CAM_Post_Processors/Fusion360-profiles/Tool%20Files/csv/Makera%20Other%20Tools.csv" },
+      { family: "Thread Mills", file: "Makera Thread Mills.csv", url: "https://raw.githubusercontent.com/Carvera-Community/Carvera_Community_Profiles/main/CAM_Post_Processors/Fusion360-profiles/Tool%20Files/csv/Makera%20Thread%20Mills.csv" }
+    ];
+
+    const HEADERS = {
+      index: "Tool Index (tool_index)",
+      preset: "Preset Name (preset_name)",
+      type: "Type (tool_type)",
+      description: "Description (tool_description)",
+      diameter: "Diameter (tool_diameter)",
+      toolNumber: "Number (tool_number)",
+      unit: "Unit (tool_unit)",
+      holderDescription: "Holder Description (holder_description)",
+      coolant: "Coolant (tool_coolant)",
+      cornerRadius: "Corner Radius (tool_cornerRadius)",
+      feedCutting: "Cutting Feedrate (tool_feedCutting)",
+      feedEntry: "Lead-In Feedrate (tool_feedEntry)",
+      feedExit: "Lead-Out Feedrate (tool_feedExit)",
+      feedPlunge: "Plunge Feedrate (tool_feedPlunge)",
+      feedRamp: "Ramp Feedrate (tool_feedRamp)",
+      feedRetract: "Retract Feedrate (tool_feedRetract)",
+      feedPerTooth: "Feed per Tooth (tool_feedPerTooth)",
+      fluteLength: "Flute Length (tool_fluteLength)",
+      holderGaugeLength: "Tool Holder Gauge Length (tool_holderGaugeLength)",
+      toolMaterial: "Material (tool_material)",
+      flutes: "Number of Flutes (tool_numberOfFlutes)",
+      overallLength: "Overall Length (tool_overallLength)",
+      productId: "Product ID (tool_productId)",
+      productLink: "Product Link (tool_productLink)",
+      rampAngle: "Ramp Angle (tool_rampAngle)",
+      rampSpindleSpeed: "Ramp Spindle Speed (tool_rampSpindleSpeed)",
+      shaftDiameter: "Shaft Diameter (tool_shaftDiameter)",
+      shoulderDiameter: "Shoulder Diameter (tool_shoulderDiameter)",
+      shoulderLength: "Shoulder Length (tool_shoulderLength)",
+      spindle: "Spindle Speed (tool_spindleSpeed)",
+      stepdown: "Stepdown (tool_stepdown)",
+      stepover: "Stepover (tool_stepover)",
+      surfaceSpeed: "Surface Speed (tool_surfaceSpeed)",
+      taperAngle: "Taper Angle (tool_taperAngle)",
+      threadPitch: "Thread Pitch (tool_threadPitch)",
+      threadProfileAngle: "Thread Profile Angle (tool_threadProfileAngle)",
+      tipAngle: "Tip Angle (tool_tipAngle)",
+      tipDiameter: "Tip Diameter (tool_tipDiameter)",
+      vendor: "Vendor (tool_vendor)",
+      useStepdown: "Use Stepdown (use_tool_stepdown)",
+      useStepover: "Use Stepover (use_tool_stepover)",
+      libraryVersion: "Tool Library Version (tool_library_version)"
+    };
+
+    const DETAIL_GROUPS = [
+      ["Main parameters", [
+        ["Tool", "description", "text"],
+        ["Material preset", "preset", "text"],
+        ["Tool category", "family", "text"],
+        ["Fusion cutter type", "type", "text"],
+        ["Diameter", "diameter", "length"],
+        ["Flutes", "flutes", "integer"],
+        ["Tool material", "toolMaterial", "text"],
+        ["Coolant", "coolant", "text"]
+      ]],
+      ["Feeds and speeds", [
+        ["Spindle speed", "spindle", "rpm"],
+        ["Cutting feedrate", "feedCutting", "feed"],
+        ["Plunge feedrate", "feedPlunge", "feed"],
+        ["Ramp feedrate", "feedRamp", "feed"],
+        ["Lead-in feedrate", "feedEntry", "feed"],
+        ["Lead-out feedrate", "feedExit", "feed"],
+        ["Retract feedrate", "feedRetract", "feed"],
+        ["Feed per tooth", "feedPerTooth", "ipt"],
+        ["Surface speed", "surfaceSpeed", "surface"],
+        ["Ramp spindle speed", "rampSpindleSpeed", "rpm"]
+      ]],
+      ["Engagement", [
+        ["Stepdown", "stepdown", "length"],
+        ["Stepover", "stepover", "length"],
+        ["Use stepdown", "useStepdown", "text"],
+        ["Use stepover", "useStepover", "text"],
+        ["Ramp angle", "rampAngle", "angle"]
+      ]],
+      ["Geometry", [
+        ["Flute length", "fluteLength", "length"],
+        ["Overall length", "overallLength", "length"],
+        ["Shaft diameter", "shaftDiameter", "length"],
+        ["Shoulder diameter", "shoulderDiameter", "length"],
+        ["Shoulder length", "shoulderLength", "length"],
+        ["Corner radius", "cornerRadius", "length"],
+        ["Taper angle", "taperAngle", "angle"],
+        ["Tip angle", "tipAngle", "angle"],
+        ["Tip diameter", "tipDiameter", "length"],
+        ["Thread pitch", "threadPitch", "threadPitch"],
+        ["Thread profile angle", "threadProfileAngle", "angle"]
+      ]],
+      ["Source and metadata", [
+        ["Vendor", "vendor", "text"],
+        ["Product ID", "productId", "text"],
+        ["Product link", "productLink", "link"],
+        ["Tool number", "toolNumber", "text"],
+        ["Tool index", "index", "text"],
+        ["Holder description", "holderDescription", "text"],
+        ["Holder gauge length", "holderGaugeLength", "length"],
+        ["Tool library version", "libraryVersion", "text"],
+        ["Source file", "file", "text"],
+        ["Source row", "rowNumber", "integer"]
+      ]]
+    ];
+
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      rows: [],
+      filtered: [],
+      sortKey: "description",
+      sortDir: "asc",
+      compact: false,
+      sources: [],
+      loadMode: "online",
+      unitMode: "metric"
+    };
+
+    function csvParse(text) {
+      const rows = [];
+      let row = [];
+      let value = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (ch === "\"") {
+          if (inQuotes && next === "\"") {
+            value += "\"";
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === "," && !inQuotes) {
+          row.push(value);
+          value = "";
+        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+          if (ch === "\r" && next === "\n") i++;
+          row.push(value);
+          if (row.some(cell => cell !== "")) rows.push(row);
+          row = [];
+          value = "";
+        } else {
+          value += ch;
+        }
+      }
+
+      if (value.length || row.length) {
+        row.push(value);
+        if (row.some(cell => cell !== "")) rows.push(row);
+      }
+
+      return rows;
+    }
+
+    function parseFile(source, text) {
+      const parsed = csvParse(text);
+      const warnings = [];
+      if (!parsed.length) return { rows: [], warnings: ["empty file"] };
+
+      const headers = parsed[0].map(h => String(h || "").trim());
+      const normalized = [];
+
+      for (let i = 1; i < parsed.length; i++) {
+        const data = parsed[i];
+        if (data.length > headers.length) warnings.push(`row ${i + 1}: ${data.length} cells, header has ${headers.length}; extra cells ignored`);
+        if (data.length < headers.length) warnings.push(`row ${i + 1}: ${data.length} cells, header has ${headers.length}; missing cells padded`);
+
+        const raw = {};
+        headers.forEach((header, index) => raw[header] = data[index] ?? "");
+
+        const row = {
+          id: `${source.file}:${i + 1}:${raw[HEADERS.description] || ""}:${raw[HEADERS.preset] || ""}`,
+          file: source.file,
+          family: source.family,
+          rowNumber: i + 1,
+          raw
+        };
+
+        Object.entries(HEADERS).forEach(([key, header]) => row[key] = raw[header] ?? "");
+        addNumericFields(row);
+
+        row.search = [
+          row.family, row.preset, row.type, row.description, row.diameter, row.flutes,
+          row.spindle, row.feedCutting, row.feedPlunge, row.feedRamp, row.stepdown,
+          row.stepover, row.feedPerTooth, row.surfaceSpeed, row.coolant, row.toolMaterial,
+          row.vendor, row.productId, row.file,
+          row.diameterNum ? formatInch(row.diameterNum) : ""
+        ].join(" ").toLowerCase();
+
+        normalized.push(row);
+      }
+
+      return { rows: normalized, warnings };
+    }
+
+    function addNumericFields(row) {
+      [
+        "diameter", "flutes", "spindle", "feedCutting", "feedPlunge", "feedRamp",
+        "feedPerTooth", "stepdown", "stepover", "surfaceSpeed", "fluteLength",
+        "overallLength", "shaftDiameter", "cornerRadius", "rampAngle", "threadPitch"
+      ].forEach(key => row[`${key}Num`] = toNum(row[key]));
+    }
+
+    function toNum(value) {
+      if (value === undefined || value === null || value === "") return null;
+      const cleaned = String(value).trim().replace(",", ".");
+      if (!cleaned) return null;
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : null;
+    }
+
+    function fmtNum(num, digits = 3) {
+      if (num === null || num === undefined || Number.isNaN(num)) return "—";
+      if (Number.isInteger(num)) return String(num);
+      return String(Number(num.toFixed(digits)));
+    }
+
+    function gcd(a, b) {
+      a = Math.abs(a);
+      b = Math.abs(b);
+      while (b) {
+        const t = b;
+        b = a % b;
+        a = t;
+      }
+      return a || 1;
+    }
+
+    function formatFraction(numerator, denominator) {
+      const g = gcd(numerator, denominator);
+      numerator = numerator / g;
+      denominator = denominator / g;
+      if (denominator === 1) return String(numerator);
+      return `${numerator}/${denominator}`;
+    }
+
+    function formatInch(mm, options = {}) {
+      const inch = mm / 25.4;
+      const maxDenominator = options.maxDenominator || 64;
+      const tolerance = options.tolerance || 0.0035;
+      const rounded = Math.round(inch * maxDenominator);
+      const approx = rounded / maxDenominator;
+      const frac = formatFraction(rounded, maxDenominator);
+
+      if (Math.abs(inch - approx) <= tolerance && rounded > 0) {
+        const whole = Math.floor(rounded / maxDenominator);
+        const rem = rounded % maxDenominator;
+        if (rem === 0) return `${whole}″`;
+        if (whole > 0) return `${whole} ${formatFraction(rem, maxDenominator)}″`;
+        return `${frac}″`;
+      }
+
+      if (inch >= 1) return `${fmtNum(inch, 3)}″`;
+      return `${fmtNum(inch, 4)}″`;
+    }
+
+    function displayLength(mm, options = {}) {
+      if (mm === null || mm === undefined) return "—";
+      if (state.unitMode === "imperial") {
+        const inch = mm / 25.4;
+        const frac = formatInch(mm, options);
+        const decimal = inch >= 1 ? fmtNum(inch, 3) : fmtNum(inch, 4);
+        return `${frac} (${decimal} in)`;
+      }
+      return `${fmtNum(mm, options.digits ?? 3)} mm`;
+    }
+
+    function displayFeed(mmMin) {
+      if (mmMin === null || mmMin === undefined) return "—";
+      if (state.unitMode === "imperial") return `${fmtNum(mmMin / 25.4, 2)} IPM`;
+      return `${fmtNum(mmMin, 1)} mm/min`;
+    }
+
+    function displayIpt(mmTooth) {
+      if (mmTooth === null || mmTooth === undefined) return "—";
+      if (state.unitMode === "imperial") return `${fmtNum(mmTooth / 25.4, 5)} in/tooth`;
+      return `${fmtNum(mmTooth, 5)} mm/tooth`;
+    }
+
+    function displaySurface(mMin) {
+      if (mMin === null || mMin === undefined) return "—";
+      if (state.unitMode === "imperial") return `${fmtNum(mMin * 3.28084, 1)} SFM`;
+      return `${fmtNum(mMin, 2)} m/min`;
+    }
+
+    function displayThreadPitch(mm) {
+      if (mm === null || mm === undefined) return "—";
+      if (state.unitMode === "imperial") {
+        const tpi = mm ? 25.4 / mm : null;
+        return `${displayLength(mm)}${tpi ? ` · ${fmtNum(tpi, 2)} TPI` : ""}`;
+      }
+      return `${fmtNum(mm, 4)} mm`;
+    }
+
+    function displayValue(row, key, kind) {
+      const raw = row[key];
+      const num = row[`${key}Num`] ?? toNum(raw);
+
+      if (kind === "length") return displayLength(num);
+      if (kind === "feed") return displayFeed(num);
+      if (kind === "ipt") return displayIpt(num);
+      if (kind === "surface") return displaySurface(num);
+      if (kind === "threadPitch") return displayThreadPitch(num);
+      if (kind === "rpm") return num === null ? "—" : `${fmtNum(num, 0)} rpm`;
+      if (kind === "angle") return num === null ? "—" : `${fmtNum(num, 3)}°`;
+      if (kind === "integer") return num === null ? safeText(raw || "—") : fmtNum(num, 0);
+      if (kind === "link") return raw ? `<a href="${safeAttr(raw)}" target="_blank" rel="noopener">${safeText(raw)}</a>` : "—";
+      return raw === undefined || raw === null || raw === "" ? "—" : safeText(raw);
+    }
+
+    function tableLength(mm) {
+      if (mm === null || mm === undefined) return "—";
+      return state.unitMode === "imperial" ? formatInch(mm) : fmtNum(mm, 3);
+    }
+
+    function tableFeed(mmMin) {
+      if (mmMin === null || mmMin === undefined) return "—";
+      return state.unitMode === "imperial" ? fmtNum(mmMin / 25.4, 2) : fmtNum(mmMin, 1);
+    }
+
+    function tableIpt(mmTooth) {
+      if (mmTooth === null || mmTooth === undefined) return "—";
+      return state.unitMode === "imperial" ? fmtNum(mmTooth / 25.4, 5) : fmtNum(mmTooth, 5);
+    }
+
+    function tableSurface(mMin) {
+      if (mMin === null || mMin === undefined) return "—";
+      return state.unitMode === "imperial" ? fmtNum(mMin * 3.28084, 1) : fmtNum(mMin, 2);
+    }
+
+    function updateUnitHeaders() {
+      const imperial = state.unitMode === "imperial";
+      $("diameterHeader").textContent = imperial ? "Ø inch" : "Ø mm";
+      $("feedHeader").textContent = imperial ? "Feed IPM" : "Feed";
+      $("plungeHeader").textContent = imperial ? "Plunge IPM" : "Plunge";
+      $("rampHeader").textContent = imperial ? "Ramp IPM" : "Ramp";
+      $("stepdownHeader").textContent = imperial ? "Stepdown in" : "Stepdown";
+      $("stepoverHeader").textContent = imperial ? "Stepover in" : "Stepover";
+      $("fzHeader").textContent = imperial ? "fz in" : "fz";
+      $("vcHeader").textContent = imperial ? "Vc SFM" : "Vc";
+    }
+
+    function safeText(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[char]));
+    }
+
+    function safeAttr(value) {
+      return safeText(value).replace(/`/g, "&#96;");
+    }
+
+    function debounce(fn, wait = 120) {
+      let timer;
+      return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), wait);
+      };
+    }
+
+    async function loadOnline() {
+      setStatus("loading", "Loading online presets…");
+      state.loadMode = "online";
+      state.sources = [];
+      const all = [];
+
+      for (const source of SOURCES) {
+        const sourceState = { ...source, status: "loading", rows: 0, warnings: [] };
+        state.sources.push(sourceState);
+        renderSources();
+
+        try {
+          const response = await fetch(source.url, { cache: "no-store" });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const text = await response.text();
+          const parsed = parseFile(source, text);
+          sourceState.status = "loaded";
+          sourceState.rows = parsed.rows.length;
+          sourceState.warnings = parsed.warnings;
+          all.push(...parsed.rows);
+        } catch (error) {
+          sourceState.status = "error";
+          sourceState.error = String(error.message || error);
+        }
+
+        renderSources();
+      }
+
+      if (!all.length) {
+        state.rows = [];
+        state.filtered = [];
+        updateStats();
+        applyFilters(false);
+        setStatus("error", "Online loading failed. Use local CSV fallback.");
+        toast("Online loading failed. Open Data sources and load local CSV files.");
+        return;
+      }
+
+      state.rows = all;
+      setStatus("ready", `Loaded ${all.length.toLocaleString("en-US")} preset rows`);
+      completeLoad();
+    }
+
+    function completeLoad() {
+      populateFilters();
+      restoreHash();
+      updateStats();
+      applyFilters(false);
+      renderSources();
+    }
+
+    function updateStats() {
+      const rows = state.rows;
+      $("statRows").textContent = rows.length ? rows.length.toLocaleString("en-US") : "0";
+      const uniqueTools = new Set(rows.map(row => [row.family, row.description, row.type, row.diameter, row.flutes, row.productId].join("|")));
+      $("statTools").textContent = rows.length ? uniqueTools.size.toLocaleString("en-US") : "0";
+      $("statMaterials").textContent = new Set(rows.map(row => row.preset).filter(Boolean)).size.toLocaleString("en-US");
+      $("statFiles").textContent = state.loadMode === "online" ? String(SOURCES.length) : String(state.sources.length || "—");
+    }
+
+    function setStatus(mode, text) {
+      const dot = $("statusDot");
+      dot.className = "dot";
+      if (mode === "ready") dot.classList.add("good");
+      if (mode === "error") dot.classList.add("bad");
+      $("statusText").textContent = text;
+    }
+
+    function uniqueValues(key, numeric = false) {
+      const values = [...new Set(state.rows.map(row => row[key]).filter(value => value !== "" && value !== null && value !== undefined))];
+      values.sort((a, b) => numeric ? (toNum(a) ?? 0) - (toNum(b) ?? 0) : String(a).localeCompare(String(b), "en", { numeric: true, sensitivity: "base" }));
+      return values;
+    }
+
+    function setOptions(id, values, placeholder, suffix = "") {
+      const select = $(id);
+      const previous = select.value;
+      select.innerHTML = `<option value="">${safeText(placeholder)}</option>` + values.map(value => {
+        const label = suffix ? `${value} ${suffix}` : value;
+        return `<option value="${safeAttr(value)}">${safeText(label)}</option>`;
+      }).join("");
+      if (values.includes(previous)) select.value = previous;
+    }
+
+    function populateFilters() {
+      setOptions("materialFilter", uniqueValues("preset"), "All materials");
+      setOptions("categoryFilter", uniqueValues("family"), "All categories");
+      setOptions("diameterFilter", uniqueValues("diameter", true), "All diameters", "mm");
+      setOptions("fluteFilter", uniqueValues("flutes", true), "Any");
+    }
+
+    function getFilters() {
+      return {
+        q: $("searchBox").value.trim().toLowerCase(),
+        material: $("materialFilter").value,
+        category: $("categoryFilter").value,
+        diameter: $("diameterFilter").value,
+        flutes: $("fluteFilter").value,
+        links: $("onlyProductLinks").checked,
+        units: $("unitMode").value
+      };
+    }
+
+    function countActiveFilters(filters) {
+      return [filters.q, filters.material, filters.category, filters.diameter, filters.flutes, filters.links].filter(Boolean).length;
+    }
+
+    function applyFilters(updateHash = true) {
+      const filters = getFilters();
+      state.unitMode = filters.units;
+      $("activeFilterCount").textContent = `${countActiveFilters(filters)} active`;
+
+      state.filtered = state.rows.filter(row => {
+        if (filters.q && !row.search.includes(filters.q)) return false;
+        if (filters.material && row.preset !== filters.material) return false;
+        if (filters.category && row.family !== filters.category) return false;
+        if (filters.diameter && row.diameter !== filters.diameter) return false;
+        if (filters.flutes && row.flutes !== filters.flutes) return false;
+        if (filters.links && !row.productLink) return false;
+        return true;
+      });
+
+      sortRows();
+      updateUnitHeaders();
+      renderTable();
+
+      if (updateHash) writeHash();
+    }
+
+    function sortRows() {
+      state.filtered.sort((a, b) => {
+        const av = a[state.sortKey];
+        const bv = b[state.sortKey];
+        let result;
+        if (typeof av === "number" || typeof bv === "number") {
+          result = (av ?? Number.NEGATIVE_INFINITY) - (bv ?? Number.NEGATIVE_INFINITY);
+        } else {
+          result = String(av ?? "").localeCompare(String(bv ?? ""), "en", { numeric: true, sensitivity: "base" });
+        }
+        return state.sortDir === "asc" ? result : -result;
+      });
+    }
+
+    function renderTable() {
+      const tbody = document.querySelector("#toolTable tbody");
+      const total = state.rows.length;
+      const shown = state.filtered.length;
+      const unitLabel = state.unitMode === "imperial" ? "imperial" : "metric";
+      $("resultCount").innerHTML = `<strong>${shown.toLocaleString("en-US")}</strong> of <strong>${total.toLocaleString("en-US")}</strong> preset rows shown · <strong>${unitLabel}</strong> view`;
+
+      if (!total) {
+        tbody.innerHTML = `<tr><td colspan="14" class="empty-state">No data loaded. Use “Reload online presets” or load local CSV files.</td></tr>`;
+        return;
+      }
+
+      if (!shown) {
+        tbody.innerHTML = `<tr><td colspan="14" class="empty-state">No matching preset rows. Adjust the filters.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.filtered.map(row => `
+        <tr data-id="${safeAttr(row.id)}">
+          <td>
+            <div class="tool-name">${safeText(row.description || "Unnamed tool")}</div>
+            <div class="sub">${safeText(row.type || "unknown cutter type")}</div>
+          </td>
+          <td><span class="badge">${safeText(row.preset || "—")}</span></td>
+          <td><span class="badge green">${safeText(row.family)}</span></td>
+          <td class="num">${tableLength(row.diameterNum)}</td>
+          <td class="num">${fmtNum(row.flutesNum, 0)}</td>
+          <td class="num">${fmtNum(row.spindleNum, 0)}</td>
+          <td class="num">${tableFeed(row.feedCuttingNum)}</td>
+          <td class="num">${tableFeed(row.feedPlungeNum)}</td>
+          <td class="num">${tableFeed(row.feedRampNum)}</td>
+          <td class="num">${tableLength(row.stepdownNum)}</td>
+          <td class="num">${tableLength(row.stepoverNum)}</td>
+          <td class="num">${tableIpt(row.feedPerToothNum)}</td>
+          <td class="num">${tableSurface(row.surfaceSpeedNum)}</td>
+          <td>${safeText(row.coolant || "—")}</td>
+        </tr>
+      `).join("");
+
+      applyCompactTable();
+      updateSortIndicators();
+    }
+
+    function applyCompactTable() {
+      const table = $("toolTable");
+      table.style.minWidth = state.compact ? "860px" : "1040px";
+      const hideColumns = state.compact ? [11, 12, 13] : [];
+      [...table.rows].forEach(row => [...row.cells].forEach((cell, index) => cell.style.display = hideColumns.includes(index) ? "none" : ""));
+      $("compactBtn").textContent = state.compact ? "Full table" : "Toggle compact table";
+    }
+
+    function updateSortIndicators() {
+      updateUnitHeaders();
+      document.querySelectorAll("th[data-sort]").forEach(th => {
+        th.textContent = th.textContent.replace(/\s[▲▼]$/, "");
+        if (th.dataset.sort === state.sortKey) th.textContent += state.sortDir === "asc" ? " ▲" : " ▼";
+      });
+    }
+
+    function getRowById(id) {
+      return state.rows.find(row => row.id === id) || null;
+    }
+
+    function openDetail(row) {
+      $("detailTitle").textContent = row.description || "Unnamed tool";
+      $("detailMeta").textContent = `${row.preset || "Unknown material"} · ${row.family || "Unknown category"} · ${state.unitMode === "imperial" ? "imperial view" : "metric view"} · ${row.file}, row ${row.rowNumber}`;
+
+      $("detailBody").innerHTML = `
+        <section class="detail-grid">
+          ${detailCard("Spindle", displayValue(row, "spindle", "rpm"))}
+          ${detailCard("Cut feed", displayValue(row, "feedCutting", "feed"))}
+          ${detailCard("Stepdown", displayValue(row, "stepdown", "length"))}
+          ${detailCard("Stepover", displayValue(row, "stepover", "length"))}
+          ${detailCard("Plunge", displayValue(row, "feedPlunge", "feed"))}
+          ${detailCard("Ramp", displayValue(row, "feedRamp", "feed"))}
+          ${detailCard("Diameter", displayValue(row, "diameter", "length"))}
+          ${detailCard("Flutes", displayValue(row, "flutes", "integer"))}
+        </section>
+
+        ${DETAIL_GROUPS.map(([title, fields]) => `
+          <section class="detail-section">
+            <h3>${safeText(title)}</h3>
+            <div class="kv-table">
+              ${fields.map(([label, key, kind]) => `
+                <div class="kv-row">
+                  <div class="kv-key">${safeText(label)}</div>
+                  <div class="kv-value">${displayValue(row, key, kind)}</div>
+                </div>
+              `).join("")}
+            </div>
+          </section>
+        `).join("")}
+
+        <div class="detail-actions">
+          <button class="primary" id="copyParamsBtn" type="button">Copy parameters</button>
+          <button id="copyJsonBtn" type="button">Copy JSON</button>
+          ${row.productLink ? `<a href="${safeAttr(row.productLink)}" target="_blank" rel="noopener"><button type="button">Open product link</button></a>` : ""}
+        </div>
+      `;
+
+      $("copyParamsBtn").addEventListener("click", () => copyRowText(row));
+      $("copyJsonBtn").addEventListener("click", () => copyText(JSON.stringify(exportObject(row), null, 2), "JSON copied."));
+      $("detailDialog").showModal();
+    }
+
+    function detailCard(name, value) {
+      return `
+        <div class="detail-card">
+          <div class="name">${safeText(name)}</div>
+          <div class="value">${safeText(value)}</div>
+        </div>
+      `;
+    }
+
+    function exportObject(row) {
+      const obj = {};
+      DETAIL_GROUPS.flatMap(group => group[1]).forEach(([label, key, kind]) => {
+        obj[label] = kind === "link" ? (row[key] || "") : stripTags(displayValue(row, key, kind));
+      });
+      obj["Display units"] = state.unitMode;
+      return obj;
+    }
+
+    function stripTags(html) {
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      return div.textContent || div.innerText || "";
+    }
+
+    function rowText(row) {
+      return [
+        `Tool: ${row.description || ""}`,
+        `Material preset: ${row.preset || ""}`,
+        `Tool category: ${row.family || ""}`,
+        `Fusion cutter type: ${row.type || ""}`,
+        `Display units: ${state.unitMode}`,
+        `Diameter: ${stripTags(displayValue(row, "diameter", "length"))}`,
+        `Flutes: ${stripTags(displayValue(row, "flutes", "integer"))}`,
+        `Spindle: ${stripTags(displayValue(row, "spindle", "rpm"))}`,
+        `Cutting feed: ${stripTags(displayValue(row, "feedCutting", "feed"))}`,
+        `Plunge feed: ${stripTags(displayValue(row, "feedPlunge", "feed"))}`,
+        `Ramp feed: ${stripTags(displayValue(row, "feedRamp", "feed"))}`,
+        `Stepdown: ${stripTags(displayValue(row, "stepdown", "length"))}`,
+        `Stepover: ${stripTags(displayValue(row, "stepover", "length"))}`,
+        `Feed per tooth: ${stripTags(displayValue(row, "feedPerTooth", "ipt"))}`,
+        `Surface speed: ${stripTags(displayValue(row, "surfaceSpeed", "surface"))}`,
+        `Coolant: ${row.coolant || ""}`,
+        `Source: ${row.file}, row ${row.rowNumber}`
+      ].join("\n");
+    }
+
+    function copyRowText(row) {
+      copyText(rowText(row), "Parameters copied.");
+    }
+
+    async function copyText(text, message = "Copied.") {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast(message);
+      } catch {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        textarea.remove();
+        toast(message);
+      }
+    }
+
+    function writeHash() {
+      const filters = getFilters();
+      const params = new URLSearchParams();
+      if (filters.units !== "metric") params.set("units", filters.units);
+      if (filters.q) params.set("q", filters.q);
+      if (filters.material) params.set("material", filters.material);
+      if (filters.category) params.set("category", filters.category);
+      if (filters.diameter) params.set("diameter", filters.diameter);
+      if (filters.flutes) params.set("flutes", filters.flutes);
+      if (filters.links) params.set("links", "1");
+      if (state.sortKey !== "description") params.set("sort", state.sortKey);
+      if (state.sortDir !== "asc") params.set("dir", state.sortDir);
+
+      const next = params.toString();
+      history.replaceState(null, "", next ? `#${next}` : location.pathname + location.search);
+    }
+
+    function restoreHash() {
+      const hash = location.hash.replace(/^#/, "");
+      if (!hash) return;
+
+      const params = new URLSearchParams(hash);
+      $("unitMode").value = params.get("units") === "imperial" ? "imperial" : "metric";
+      $("searchBox").value = params.get("q") || "";
+      $("materialFilter").value = params.get("material") || "";
+      $("categoryFilter").value = params.get("category") || "";
+      $("diameterFilter").value = params.get("diameter") || "";
+      $("fluteFilter").value = params.get("flutes") || "";
+      $("onlyProductLinks").checked = params.get("links") === "1";
+      if (params.get("sort")) state.sortKey = params.get("sort");
+      if (params.get("dir")) state.sortDir = params.get("dir") === "desc" ? "desc" : "asc";
+      state.unitMode = $("unitMode").value;
+    }
+
+    function copyViewLink() {
+      writeHash();
+      copyText(location.href, "View link copied.");
+    }
+
+    function renderSources() {
+      const list = $("sourceList");
+      if (!state.sources.length) {
+        list.innerHTML = SOURCES.map(source => `
+          <div class="source-item">
+            <div><strong>${safeText(source.family)}</strong><br><span>${safeText(source.file)}</span></div>
+            <span class="muted">not loaded</span>
+          </div>
+        `).join("");
+        return;
+      }
+
+      list.innerHTML = state.sources.map(source => {
+        let status = "not loaded";
+        if (source.status === "loading") status = "loading…";
+        if (source.status === "loaded") status = `${source.rows} rows${source.warnings?.length ? ` · ${source.warnings.length} warnings` : ""}`;
+        if (source.status === "error") status = `error: ${source.error || "failed"}`;
+
+        return `
+          <div class="source-item">
+            <div>
+              <strong>${safeText(source.family)}</strong><br>
+              ${source.url ? `<a href="${safeAttr(source.url)}" target="_blank" rel="noopener">${safeText(source.file)}</a>` : safeText(source.file)}
+              ${source.warnings?.length ? `<br><span class="muted">${safeText(source.warnings.slice(0, 2).join(" · "))}${source.warnings.length > 2 ? " …" : ""}</span>` : ""}
+            </div>
+            <span>${safeText(status)}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function loadLocalFiles(files) {
+      if (!files.length) return;
+
+      const all = [];
+      state.loadMode = "local";
+      state.sources = [];
+
+      for (const file of files) {
+        const text = await file.text();
+        const family = inferFamily(file.name);
+        const source = { family, file: file.name, url: "", status: "loaded", rows: 0, warnings: [] };
+        const parsed = parseFile(source, text);
+        source.rows = parsed.rows.length;
+        source.warnings = parsed.warnings;
+        state.sources.push(source);
+        all.push(...parsed.rows);
+      }
+
+      state.rows = all;
+      setStatus("ready", `Loaded ${all.length.toLocaleString("en-US")} local preset rows`);
+      completeLoad();
+      toast("Local CSV files loaded.");
+    }
+
+    function inferFamily(name) {
+      const cleaned = name.replace(/\.csv$/i, "").replace(/^Makera\s+/i, "");
+      return cleaned || name;
+    }
+
+    function toast(message) {
+      const node = $("toast");
+      node.textContent = message;
+      node.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => node.classList.remove("show"), 2800);
+    }
+
+    function wire() {
+      const filterIds = ["searchBox", "materialFilter", "categoryFilter", "diameterFilter", "fluteFilter", "onlyProductLinks"];
+      const delayed = debounce(() => applyFilters(true), 120);
+
+      filterIds.forEach(id => {
+        $(id).addEventListener("input", delayed);
+        $(id).addEventListener("change", () => applyFilters(true));
+      });
+
+      $("unitMode").addEventListener("change", () => {
+        state.unitMode = $("unitMode").value;
+        updateUnitHeaders();
+        renderTable();
+        writeHash();
+      });
+
+      $("resetBtn").addEventListener("click", () => {
+        $("searchBox").value = "";
+        $("materialFilter").value = "";
+        $("categoryFilter").value = "";
+        $("diameterFilter").value = "";
+        $("fluteFilter").value = "";
+        $("onlyProductLinks").checked = false;
+        applyFilters(true);
+      });
+
+      $("reloadBtn").addEventListener("click", loadOnline);
+      $("copyLinkBtn").addEventListener("click", copyViewLink);
+      $("compactBtn").addEventListener("click", () => { state.compact = !state.compact; renderTable(); });
+
+      $("openSourcesBtn").addEventListener("click", () => $("sourcesDialog").showModal());
+      $("closeSourcesBtn").addEventListener("click", () => $("sourcesDialog").close());
+      $("openHelpBtn").addEventListener("click", () => $("helpDialog").showModal());
+      $("closeHelpBtn").addEventListener("click", () => $("helpDialog").close());
+      $("closeDetailBtn").addEventListener("click", () => $("detailDialog").close());
+
+      $("localFiles").addEventListener("change", event => loadLocalFiles([...event.target.files]));
+
+      document.querySelector("#toolTable").addEventListener("click", event => {
+        const rowEl = event.target.closest("tr[data-id]");
+        if (!rowEl) return;
+        const row = getRowById(rowEl.dataset.id);
+        if (row) openDetail(row);
+      });
+
+      document.querySelectorAll("th[data-sort]").forEach(th => {
+        th.addEventListener("click", event => {
+          event.stopPropagation();
+          const key = th.dataset.sort;
+          if (state.sortKey === key) state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+          else {
+            state.sortKey = key;
+            state.sortDir = "asc";
+          }
+          applyFilters(true);
+        });
+      });
+
+      document.addEventListener("keydown", event => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+          event.preventDefault();
+          $("searchBox").focus();
+        }
+      });
+    }
+
+    wire();
+    renderSources();
+    loadOnline();
+  </script>
+</body>
+</html>
