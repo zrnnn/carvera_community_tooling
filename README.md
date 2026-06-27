@@ -1,60 +1,75 @@
-<<<<<<< HEAD
-# carvera_community_tooling
-a simple single page html to display tool profiles for carvera tools
-=======
 # Carvera Community Tool Library
 
-A single-page community reference tool for Carvera and Carvera Air Fusion 360 tool presets.
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-6bd3ff)](https://zrnnn.github.io/carvera_community_tooling/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-8ff0c4.svg)](LICENSE)
 
-The tool loads the CSV exports from the [Carvera Community Profiles](https://github.com/Carvera-Community/Carvera_Community_Profiles) repository and provides a searchable, filterable browser for feeds, speeds, tool dimensions, material presets and machining parameters.
+A searchable, single-page reference for Carvera and Carvera Air Fusion 360 tool presets.
+
+**Live site:** [zrnnn.github.io/carvera_community_tooling](https://zrnnn.github.io/carvera_community_tooling/)
+
+The application loads community-maintained CSV exports from [Carvera Community Profiles](https://github.com/Carvera-Community/Carvera_Community_Profiles). It does not modify the source presets.
 
 ## Features
 
-- Single HTML file
-- No build step
-- Loads all supported Makera / Carvera CSV tool preset files
-- Search by tool, material, diameter, tool category and preset metadata
-- Filter by:
-  - material preset
-  - tool category
-  - diameter
-  - flute count
-  - product link availability
-- Metric / imperial display switch
-- Imperial conversion for:
-  - mm → inch
-  - mm/min → IPM
-  - mm/tooth → inch/tooth
-  - m/min → SFM
-- Common inch tool sizes are shown as fractions where possible, e.g. `1/8″`
-- Click any row to open a centered detail popup
-- Copy parameters or JSON from the detail popup
-- Local CSV fallback loader if GitHub access is blocked
+- Search and filters for material, category, diameter, flute count, and product links
+- Sortable feeds, speeds, dimensions, and engagement values
+- Metric and imperial display modes, including common fractional-inch dimensions
+- Full preset details with copyable text and JSON
+- Shareable filtered views stored in the URL
+- Local multi-file CSV fallback if online loading is unavailable
+- Partial-source failure reporting, request timeouts, and safe reload cancellation
+- Keyboard-operable table, sorting controls, and dialogs
+- Responsive desktop, tablet, and mobile layout
+- One self-contained HTML file with no runtime dependencies or tracking
 
-## Usage
+## Use locally
 
-Open `index.html` in a browser.
+Open `index.html` directly in a current browser. An HTTP server is optional:
 
-For GitHub Pages:
+```sh
+python3 -m http.server 8000
+```
 
-1. Upload this repository to GitHub.
-2. Go to **Settings → Pages**.
-3. Set source to the default branch and root folder.
-4. Open the published Pages URL.
+Then open `http://localhost:8000`.
 
-## Data source
+## Data behavior
 
-The app loads CSV tool files from:
+The application requests seven CSV files from:
 
 `Carvera-Community/Carvera_Community_Profiles/CAM_Post_Processors/Fusion360-profiles/Tool Files/csv`
 
-This tool is a community reference interface. It does not own or modify the source presets.
+The upstream `main` branch is used intentionally so the reference follows community preset updates. The application validates expected fields, reports source-level failures, ignores non-HTTP(S) product links, and allows local CSV files as a fallback.
 
-## Safety note
+## GitHub Pages
 
-These values are community/Fusion presets and should be treated as starting references, not guaranteed safe cutting parameters. Always validate with a test cut. Workholding, tool stick-out, runout, chip evacuation, material quality and machine condition can require major adjustments.
+The live site is published from the repository root on the `gh-pages` branch. Release commits are pushed unchanged to both `main` and `gh-pages`, so the published files match the tagged source.
+
+Repository configuration:
+
+1. Open **Settings → Pages**.
+2. Set **Source** to **Deploy from a branch**.
+3. Select `gh-pages` and `/ (root)`.
+
+## Keyboard controls
+
+- `Ctrl+K` / `Cmd+K`: focus search
+- `Enter` / `Space` on a column heading: sort
+- `Arrow Up` / `Arrow Down` on a result row: move through results
+- `Enter` / `Space` on a result row: open details
+- `Escape`: close a dialog
+
+## Browser support
+
+The release targets current Chrome/Chromium, Firefox, Safari, and Edge versions with native `<dialog>`, `fetch`, and ES2022 support.
+
+## Safety
+
+Displayed values are community presets and starting references, not guaranteed-safe cutting parameters. Validate with a test cut and account for workholding, tool stick-out, runout, chip evacuation, material quality, and machine condition.
+
+## Release verification
+
+The manual release and regression procedure is documented in [TEST_PLAN.md](TEST_PLAN.md). Release changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-No license is currently included. Add a license before wider public release if you want others to reuse or modify the code under defined terms.
->>>>>>> 12d337f (Add Carvera Community Tool Library single-page site)
+[MIT](LICENSE)

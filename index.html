@@ -4,6 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Single-page community reference tool for Carvera and Carvera Air Fusion 360 tool presets.">
+  <meta name="theme-color" content="#090d16">
+  <meta property="og:title" content="Carvera Community Tool Library">
+  <meta property="og:description" content="Search and compare community Fusion 360 tool presets for Carvera and Carvera Air.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zrnnn.github.io/carvera_community_tooling/">
+  <link rel="canonical" href="https://zrnnn.github.io/carvera_community_tooling/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111a2c'/%3E%3Cpath d='M44 18a20 20 0 1 0 0 28' fill='none' stroke='%236bd3ff' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='44' cy='18' r='5' fill='%238ff0c4'/%3E%3C/svg%3E">
   <title>Carvera Community Tool Library</title>
   <style>
     :root {
@@ -68,7 +75,12 @@
 
     button:active { transform: translateY(1px); }
 
-    button.primary {
+    button:disabled {
+      cursor: wait;
+      opacity: .65;
+    }
+
+    button.primary, .button-link.primary {
       border-color: rgba(107,211,255,.45);
       background: linear-gradient(135deg, rgba(107,211,255,.24), rgba(143,240,196,.13));
       font-weight: 740;
@@ -84,6 +96,30 @@
       padding: 6px 9px;
       border-radius: 10px;
       font-size: 12px;
+    }
+
+    .button-link {
+      min-height: 40px;
+      padding: 10px 13px;
+      display: inline-flex;
+      align-items: center;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      text-decoration: none;
+    }
+
+    .button-link:hover {
+      border-color: rgba(107,211,255,.55);
+      background: linear-gradient(180deg, rgba(107,211,255,.16), rgba(255,255,255,.04));
+      text-decoration: none;
+    }
+
+    button:focus-visible, .button-link:focus-visible, input:focus-visible, select:focus-visible,
+    th[data-sort]:focus-visible, tr[data-id]:focus-visible, a:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
     }
 
     .icon-button {
@@ -219,6 +255,18 @@
       margin-top: 2px;
       color: var(--muted);
       font-size: 13px;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     .dot {
@@ -400,6 +448,7 @@
     }
 
     tbody tr:hover { background: rgba(107,211,255,.07); }
+    tbody tr:focus { background: rgba(107,211,255,.10); }
 
     .tool-name {
       color: #fff;
@@ -644,6 +693,23 @@
 
     .toast.show { display: block; }
 
+    .site-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      padding: 14px 4px 2px;
+      color: var(--soft);
+      font-size: 12px;
+    }
+
+    .site-footer nav {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
     @media (max-width: 1180px) {
       .hero, .tool-grid { grid-template-columns: 1fr; }
       .sticky { position: static; }
@@ -661,10 +727,11 @@
       .kv-row { grid-template-columns: 1fr; }
       .kv-key { padding-bottom: 4px; }
       .kv-value { padding-top: 4px; }
+      .site-footer { flex-direction: column; }
     }
 
     @media (max-width: 520px) {
-      .hero-side { grid-template-columns: 1fr; }
+      .wrap { padding: 12px; }
       .detail-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -679,7 +746,7 @@
         <p class="lead">
           Searchable single-page reference for Carvera and Carvera Air Fusion 360 tool presets.
           Filter by material, tool category and diameter, switch between metric and imperial display,
-          then open a row to inspect the complete machining parameters.
+          then open a row to inspect the available machining parameters.
         </p>
         <div class="hero-actions">
           <button class="primary" id="reloadBtn" type="button">Reload online presets</button>
@@ -707,7 +774,7 @@
         </div>
         <div class="metric wide">
           <div class="k">Data status</div>
-          <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Waiting for data</span></div>
+          <div class="status" role="status" aria-live="polite"><span class="dot" id="statusDot"></span><span id="statusText">Waiting for data</span></div>
         </div>
       </aside>
     </header>
@@ -745,7 +812,7 @@
 
           <div class="filter-row">
             <div>
-              <label for="diameterFilter">Diameter</label>
+              <label for="diameterFilter" id="diameterFilterLabel">Diameter (source mm)</label>
               <select id="diameterFilter"><option value="">All diameters</option></select>
             </div>
             <div>
@@ -766,7 +833,7 @@
         </section>
 
         <section class="notice">
-          These are community/Fusion presets, not guaranteed safe defaults. Always validate with a test cut,
+          These are community-maintained Fusion presets, not guaranteed safe defaults. Always validate with a test cut,
           especially on small machines, thin tools, unknown stock, long stick-out or poor workholding.
         </section>
 
@@ -777,30 +844,31 @@
 
       <section class="content">
         <div class="topbar">
-          <div class="result-count" id="resultCount">Loading tool presets…</div>
+          <div class="result-count" id="resultCount" role="status" aria-live="polite">Loading tool presets…</div>
           <div class="actions">
-            <button class="small ghost" id="compactBtn" type="button">Toggle compact table</button>
+            <button class="small ghost" id="compactBtn" type="button" aria-pressed="false">Compact table</button>
           </div>
         </div>
 
         <section class="table-shell" aria-label="Tool preset table">
           <table id="toolTable">
+            <caption class="visually-hidden">Carvera tool presets with materials, dimensions, feeds, speeds, and engagement values</caption>
             <thead>
               <tr>
-                <th data-sort="description">Tool</th>
-                <th data-sort="preset">Material</th>
-                <th data-sort="family">Category</th>
-                <th data-sort="diameterNum" id="diameterHeader">Ø mm</th>
-                <th data-sort="flutesNum">Flutes</th>
-                <th data-sort="spindleNum">RPM</th>
-                <th data-sort="feedCuttingNum" id="feedHeader">Feed</th>
-                <th data-sort="feedPlungeNum" id="plungeHeader">Plunge</th>
-                <th data-sort="feedRampNum" id="rampHeader">Ramp</th>
-                <th data-sort="stepdownNum" id="stepdownHeader">Stepdown</th>
-                <th data-sort="stepoverNum" id="stepoverHeader">Stepover</th>
-                <th data-sort="feedPerToothNum" id="fzHeader">fz</th>
-                <th data-sort="surfaceSpeedNum" id="vcHeader">Vc</th>
-                <th data-sort="coolant">Coolant</th>
+                <th scope="col" data-sort="description" tabindex="0" aria-sort="ascending">Tool</th>
+                <th scope="col" data-sort="preset" tabindex="0" aria-sort="none">Material</th>
+                <th scope="col" data-sort="family" tabindex="0" aria-sort="none">Category</th>
+                <th scope="col" data-sort="diameterNum" tabindex="0" aria-sort="none" id="diameterHeader">Ø mm</th>
+                <th scope="col" data-sort="flutesNum" tabindex="0" aria-sort="none">Flutes</th>
+                <th scope="col" data-sort="spindleNum" tabindex="0" aria-sort="none">RPM</th>
+                <th scope="col" data-sort="feedCuttingNum" tabindex="0" aria-sort="none" id="feedHeader">Feed mm/min</th>
+                <th scope="col" data-sort="feedPlungeNum" tabindex="0" aria-sort="none" id="plungeHeader">Plunge mm/min</th>
+                <th scope="col" data-sort="feedRampNum" tabindex="0" aria-sort="none" id="rampHeader">Ramp mm/min</th>
+                <th scope="col" data-sort="stepdownNum" tabindex="0" aria-sort="none" id="stepdownHeader">Stepdown mm</th>
+                <th scope="col" data-sort="stepoverNum" tabindex="0" aria-sort="none" id="stepoverHeader">Stepover mm</th>
+                <th scope="col" data-sort="feedPerToothNum" tabindex="0" aria-sort="none" id="fzHeader">fz mm</th>
+                <th scope="col" data-sort="surfaceSpeedNum" tabindex="0" aria-sort="none" id="vcHeader">Vc m/min</th>
+                <th scope="col" data-sort="coolant" tabindex="0" aria-sort="none">Coolant</th>
               </tr>
             </thead>
             <tbody>
@@ -814,7 +882,7 @@
     </main>
   </div>
 
-  <dialog id="detailDialog" class="detail-dialog">
+  <dialog id="detailDialog" class="detail-dialog" aria-labelledby="detailTitle">
     <div class="dialog-head">
       <div>
         <h2 id="detailTitle">Tool details</h2>
@@ -825,17 +893,17 @@
     <div class="dialog-body" id="detailBody"></div>
   </dialog>
 
-  <dialog id="sourcesDialog" class="info-dialog">
+  <dialog id="sourcesDialog" class="info-dialog" aria-labelledby="sourcesTitle">
     <div class="dialog-head">
       <div>
-        <h2>Data sources</h2>
+        <h2 id="sourcesTitle">Data sources</h2>
         <div class="dialog-title-meta">Online CSV files and local fallback import.</div>
       </div>
       <button class="icon-button" id="closeSourcesBtn" type="button" aria-label="Close data sources">×</button>
     </div>
     <div class="dialog-body">
       <p>
-        This page loads the official CSV exports from the Carvera Community Profiles repository.
+        This page loads community-maintained CSV exports from the Carvera Community Profiles repository.
         The app reads all listed files, normalizes the relevant Fusion 360 tool fields and keeps the raw row
         metadata for traceability.
       </p>
@@ -844,15 +912,16 @@
         <strong>Offline / fallback import</strong><br>
         If online loading is blocked, download the CSV files from the repository and load them here.
         Multiple files can be selected at once.
+        <label for="localFiles" class="visually-hidden">Choose local CSV tool preset files</label>
         <input id="localFiles" type="file" multiple accept=".csv,text/csv">
       </div>
     </div>
   </dialog>
 
-  <dialog id="helpDialog" class="info-dialog">
+  <dialog id="helpDialog" class="info-dialog" aria-labelledby="helpTitle">
     <div class="dialog-head">
       <div>
-        <h2>Usage notes</h2>
+        <h2 id="helpTitle">Usage notes</h2>
         <div class="dialog-title-meta">How to interpret the preset values.</div>
       </div>
       <button class="icon-button" id="closeHelpBtn" type="button" aria-label="Close usage notes">×</button>
@@ -868,8 +937,20 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <footer class="wrap site-footer">
+    <span>Carvera Community Tool Library <strong>v1.0.0</strong> · Community reference only</span>
+    <nav aria-label="Project links">
+      <a href="https://github.com/zrnnn/carvera_community_tooling" target="_blank" rel="noopener noreferrer">Source code</a>
+      <a href="https://github.com/Carvera-Community/Carvera_Community_Profiles" target="_blank" rel="noopener noreferrer">Preset data</a>
+      <a href="https://github.com/zrnnn/carvera_community_tooling/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
+    </nav>
+  </footer>
+
   <script>
     "use strict";
+
+    const APP_VERSION = "1.0.0";
+    const LOAD_TIMEOUT_MS = 15000;
 
     const SOURCES = [
       { family: "Ball Endmills", file: "Makera Ball Endmills.csv", url: "https://raw.githubusercontent.com/Carvera-Community/Carvera_Community_Profiles/main/CAM_Post_Processors/Fusion360-profiles/Tool%20Files/csv/Makera%20Ball%20Endmills.csv" },
@@ -952,8 +1033,8 @@
       ["Engagement", [
         ["Stepdown", "stepdown", "length"],
         ["Stepover", "stepover", "length"],
-        ["Use stepdown", "useStepdown", "text"],
-        ["Use stepover", "useStepover", "text"],
+        ["Use stepdown", "useStepdown", "boolean"],
+        ["Use stepover", "useStepover", "boolean"],
         ["Ramp angle", "rampAngle", "angle"]
       ]],
       ["Geometry", [
@@ -993,7 +1074,9 @@
       compact: false,
       sources: [],
       loadMode: "online",
-      unitMode: "metric"
+      unitMode: "metric",
+      loadGeneration: 0,
+      activeLoadController: null
     };
 
     function csvParse(text) {
@@ -1032,6 +1115,7 @@
         if (row.some(cell => cell !== "")) rows.push(row);
       }
 
+      rows.unclosedQuote = inQuotes;
       return rows;
     }
 
@@ -1039,9 +1123,19 @@
       const parsed = csvParse(text);
       const warnings = [];
       if (!parsed.length) return { rows: [], warnings: ["empty file"] };
+      if (parsed.unclosedQuote) warnings.push("unclosed quoted field at end of file");
 
       const headers = parsed[0].map(h => String(h || "").trim());
+      if (headers.length) headers[0] = headers[0].replace(/^\uFEFF/, "");
+
+      // Fusion exports include a final schema marker header without a matching data cell.
+      if (/^CSV_TOOLS_VERSION_/i.test(headers[headers.length - 1] || "")) headers.pop();
+
       const normalized = [];
+      const requiredHeaders = [HEADERS.description, HEADERS.preset, HEADERS.diameter];
+      requiredHeaders.forEach(header => {
+        if (!headers.includes(header)) warnings.push(`missing required column: ${header}`);
+      });
 
       for (let i = 1; i < parsed.length; i++) {
         const data = parsed[i];
@@ -1062,6 +1156,11 @@
         Object.entries(HEADERS).forEach(([key, header]) => row[key] = raw[header] ?? "");
         addNumericFields(row);
 
+        if (!row.description && !row.preset && !row.diameter) {
+          warnings.push(`row ${i + 1}: no recognizable tool preset fields; row ignored`);
+          continue;
+        }
+
         row.search = [
           row.family, row.preset, row.type, row.description, row.diameter, row.flutes,
           row.spindle, row.feedCutting, row.feedPlunge, row.feedRamp, row.stepdown,
@@ -1073,6 +1172,9 @@
         normalized.push(row);
       }
 
+      const unsafeLinkCount = normalized.filter(row => row.productLink && !safeHttpUrl(row.productLink)).length;
+      if (unsafeLinkCount) warnings.push(`${unsafeLinkCount} product link(s) ignored because they are not HTTP(S) URLs`);
+
       return { rows: normalized, warnings };
     }
 
@@ -1080,7 +1182,9 @@
       [
         "diameter", "flutes", "spindle", "feedCutting", "feedPlunge", "feedRamp",
         "feedPerTooth", "stepdown", "stepover", "surfaceSpeed", "fluteLength",
-        "overallLength", "shaftDiameter", "cornerRadius", "rampAngle", "threadPitch"
+        "overallLength", "shaftDiameter", "shoulderDiameter", "shoulderLength",
+        "holderGaugeLength", "cornerRadius", "rampAngle", "rampSpindleSpeed",
+        "threadPitch", "threadProfileAngle", "taperAngle", "tipAngle", "tipDiameter"
       ].forEach(key => row[`${key}Num`] = toNum(row[key]));
     }
 
@@ -1187,7 +1291,15 @@
       if (kind === "rpm") return num === null ? "—" : `${fmtNum(num, 0)} rpm`;
       if (kind === "angle") return num === null ? "—" : `${fmtNum(num, 3)}°`;
       if (kind === "integer") return num === null ? safeText(raw || "—") : fmtNum(num, 0);
-      if (kind === "link") return raw ? `<a href="${safeAttr(raw)}" target="_blank" rel="noopener">${safeText(raw)}</a>` : "—";
+      if (kind === "boolean") {
+        if (String(raw).toLowerCase() === "true") return "Yes";
+        if (String(raw).toLowerCase() === "false") return "No";
+        return raw === undefined || raw === null || raw === "" ? "—" : safeText(raw);
+      }
+      if (kind === "link") {
+        const url = safeHttpUrl(raw);
+        return url ? `<a href="${safeAttr(url)}" target="_blank" rel="noopener noreferrer">${safeText(raw)}</a>` : "—";
+      }
       return raw === undefined || raw === null || raw === "" ? "—" : safeText(raw);
     }
 
@@ -1214,13 +1326,13 @@
     function updateUnitHeaders() {
       const imperial = state.unitMode === "imperial";
       $("diameterHeader").textContent = imperial ? "Ø inch" : "Ø mm";
-      $("feedHeader").textContent = imperial ? "Feed IPM" : "Feed";
-      $("plungeHeader").textContent = imperial ? "Plunge IPM" : "Plunge";
-      $("rampHeader").textContent = imperial ? "Ramp IPM" : "Ramp";
-      $("stepdownHeader").textContent = imperial ? "Stepdown in" : "Stepdown";
-      $("stepoverHeader").textContent = imperial ? "Stepover in" : "Stepover";
-      $("fzHeader").textContent = imperial ? "fz in" : "fz";
-      $("vcHeader").textContent = imperial ? "Vc SFM" : "Vc";
+      $("feedHeader").textContent = imperial ? "Feed IPM" : "Feed mm/min";
+      $("plungeHeader").textContent = imperial ? "Plunge IPM" : "Plunge mm/min";
+      $("rampHeader").textContent = imperial ? "Ramp IPM" : "Ramp mm/min";
+      $("stepdownHeader").textContent = imperial ? "Stepdown in" : "Stepdown mm";
+      $("stepoverHeader").textContent = imperial ? "Stepover in" : "Stepover mm";
+      $("fzHeader").textContent = imperial ? "fz in" : "fz mm";
+      $("vcHeader").textContent = imperial ? "Vc SFM" : "Vc m/min";
     }
 
     function safeText(value) {
@@ -1233,6 +1345,16 @@
       return safeText(value).replace(/`/g, "&#96;");
     }
 
+    function safeHttpUrl(value) {
+      if (!value) return "";
+      try {
+        const url = new URL(String(value).trim());
+        return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
+      } catch {
+        return "";
+      }
+    }
+
     function debounce(fn, wait = 120) {
       let timer;
       return (...args) => {
@@ -1241,33 +1363,69 @@
       };
     }
 
+    function cancelActiveLoad() {
+      state.loadGeneration++;
+      if (state.activeLoadController) state.activeLoadController.abort();
+      state.activeLoadController = null;
+    }
+
+    async function fetchSource(source, parentSignal) {
+      const controller = new AbortController();
+      const abort = () => controller.abort();
+      parentSignal.addEventListener("abort", abort, { once: true });
+      const timeout = setTimeout(() => controller.abort(), LOAD_TIMEOUT_MS);
+
+      try {
+        const response = await fetch(source.url, { cache: "no-store", signal: controller.signal });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return await response.text();
+      } finally {
+        clearTimeout(timeout);
+        parentSignal.removeEventListener("abort", abort);
+      }
+    }
+
     async function loadOnline() {
+      cancelActiveLoad();
+      const generation = state.loadGeneration;
+      const controller = new AbortController();
+      state.activeLoadController = controller;
+
       setStatus("loading", "Loading online presets…");
+      $("reloadBtn").disabled = true;
+      $("reloadBtn").setAttribute("aria-busy", "true");
+      $("reloadBtn").textContent = "Loading presets…";
       state.loadMode = "online";
-      state.sources = [];
-      const all = [];
+      state.sources = SOURCES.map(source => ({ ...source, status: "loading", rows: 0, warnings: [] }));
+      renderSources();
 
-      for (const source of SOURCES) {
-        const sourceState = { ...source, status: "loading", rows: 0, warnings: [] };
-        state.sources.push(sourceState);
-        renderSources();
-
+      await Promise.all(state.sources.map(async sourceState => {
         try {
-          const response = await fetch(source.url, { cache: "no-store" });
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
-          const text = await response.text();
-          const parsed = parseFile(source, text);
+          const text = await fetchSource(sourceState, controller.signal);
+          if (generation !== state.loadGeneration) return;
+          const parsed = parseFile(sourceState, text);
           sourceState.status = "loaded";
           sourceState.rows = parsed.rows.length;
           sourceState.warnings = parsed.warnings;
-          all.push(...parsed.rows);
+          sourceState.data = parsed.rows;
         } catch (error) {
+          if (generation !== state.loadGeneration) return;
           sourceState.status = "error";
-          sourceState.error = String(error.message || error);
+          sourceState.error = error.name === "AbortError" ? "request timed out or was cancelled" : String(error.message || error);
         }
-
         renderSources();
-      }
+      }));
+
+      if (generation !== state.loadGeneration) return;
+      state.activeLoadController = null;
+      $("reloadBtn").disabled = false;
+      $("reloadBtn").removeAttribute("aria-busy");
+      $("reloadBtn").textContent = "Reload online presets";
+
+      const loadedSources = state.sources.filter(source => source.status === "loaded");
+      const failedSources = state.sources.filter(source => source.status === "error");
+      const all = loadedSources.flatMap(source => source.data || []);
+      state.sources.forEach(source => delete source.data);
 
       if (!all.length) {
         state.rows = [];
@@ -1280,7 +1438,12 @@
       }
 
       state.rows = all;
-      setStatus("ready", `Loaded ${all.length.toLocaleString("en-US")} preset rows`);
+      if (failedSources.length) {
+        setStatus("warning", `Loaded ${all.length.toLocaleString("en-US")} rows from ${loadedSources.length}/${SOURCES.length} sources`);
+        toast(`${failedSources.length} data source(s) failed. Open Data sources for details.`);
+      } else {
+        setStatus("ready", `Loaded ${all.length.toLocaleString("en-US")} preset rows`);
+      }
       completeLoad();
     }
 
@@ -1298,7 +1461,12 @@
       const uniqueTools = new Set(rows.map(row => [row.family, row.description, row.type, row.diameter, row.flutes, row.productId].join("|")));
       $("statTools").textContent = rows.length ? uniqueTools.size.toLocaleString("en-US") : "0";
       $("statMaterials").textContent = new Set(rows.map(row => row.preset).filter(Boolean)).size.toLocaleString("en-US");
-      $("statFiles").textContent = state.loadMode === "online" ? String(SOURCES.length) : String(state.sources.length || "—");
+      if (state.loadMode === "online") {
+        const loaded = state.sources.filter(source => source.status === "loaded").length;
+        $("statFiles").textContent = loaded === SOURCES.length ? String(SOURCES.length) : `${loaded}/${SOURCES.length}`;
+      } else {
+        $("statFiles").textContent = String(state.sources.filter(source => source.status === "loaded").length || "—");
+      }
     }
 
     function setStatus(mode, text) {
@@ -1359,7 +1527,7 @@
         if (filters.category && row.family !== filters.category) return false;
         if (filters.diameter && row.diameter !== filters.diameter) return false;
         if (filters.flutes && row.flutes !== filters.flutes) return false;
-        if (filters.links && !row.productLink) return false;
+        if (filters.links && !safeHttpUrl(row.productLink)) return false;
         return true;
       });
 
@@ -1374,11 +1542,16 @@
       state.filtered.sort((a, b) => {
         const av = a[state.sortKey];
         const bv = b[state.sortKey];
+        const aMissing = av === null || av === undefined || av === "";
+        const bMissing = bv === null || bv === undefined || bv === "";
+        if (aMissing !== bMissing) return aMissing ? 1 : -1;
+        if (aMissing && bMissing) return 0;
+
         let result;
         if (typeof av === "number" || typeof bv === "number") {
-          result = (av ?? Number.NEGATIVE_INFINITY) - (bv ?? Number.NEGATIVE_INFINITY);
+          result = av - bv;
         } else {
-          result = String(av ?? "").localeCompare(String(bv ?? ""), "en", { numeric: true, sensitivity: "base" });
+          result = String(av).localeCompare(String(bv), "en", { numeric: true, sensitivity: "base" });
         }
         return state.sortDir === "asc" ? result : -result;
       });
@@ -1401,8 +1574,8 @@
         return;
       }
 
-      tbody.innerHTML = state.filtered.map(row => `
-        <tr data-id="${safeAttr(row.id)}">
+      tbody.innerHTML = state.filtered.map((row, index) => `
+        <tr data-id="${safeAttr(row.id)}" tabindex="${index === 0 ? "0" : "-1"}" aria-label="Open details for ${safeAttr(row.description || "unnamed tool")}, ${safeAttr(row.preset || "unknown material")}">
           <td>
             <div class="tool-name">${safeText(row.description || "Unnamed tool")}</div>
             <div class="sub">${safeText(row.type || "unknown cutter type")}</div>
@@ -1432,14 +1605,20 @@
       table.style.minWidth = state.compact ? "860px" : "1040px";
       const hideColumns = state.compact ? [11, 12, 13] : [];
       [...table.rows].forEach(row => [...row.cells].forEach((cell, index) => cell.style.display = hideColumns.includes(index) ? "none" : ""));
-      $("compactBtn").textContent = state.compact ? "Full table" : "Toggle compact table";
+      $("compactBtn").textContent = state.compact ? "Full table" : "Compact table";
+      $("compactBtn").setAttribute("aria-pressed", String(state.compact));
     }
 
     function updateSortIndicators() {
       updateUnitHeaders();
       document.querySelectorAll("th[data-sort]").forEach(th => {
         th.textContent = th.textContent.replace(/\s[▲▼]$/, "");
-        if (th.dataset.sort === state.sortKey) th.textContent += state.sortDir === "asc" ? " ▲" : " ▼";
+        const active = th.dataset.sort === state.sortKey;
+        th.setAttribute("aria-sort", active ? (state.sortDir === "asc" ? "ascending" : "descending") : "none");
+        th.title = active
+          ? `Sorted ${state.sortDir === "asc" ? "ascending" : "descending"}; activate to reverse`
+          : "Activate to sort this column";
+        if (active) th.textContent += state.sortDir === "asc" ? " ▲" : " ▼";
       });
     }
 
@@ -1480,7 +1659,7 @@
         <div class="detail-actions">
           <button class="primary" id="copyParamsBtn" type="button">Copy parameters</button>
           <button id="copyJsonBtn" type="button">Copy JSON</button>
-          ${row.productLink ? `<a href="${safeAttr(row.productLink)}" target="_blank" rel="noopener"><button type="button">Open product link</button></a>` : ""}
+          ${safeHttpUrl(row.productLink) ? `<a class="button-link" href="${safeAttr(safeHttpUrl(row.productLink))}" target="_blank" rel="noopener noreferrer">Open product link</a>` : ""}
         </div>
       `;
 
@@ -1503,6 +1682,7 @@
       DETAIL_GROUPS.flatMap(group => group[1]).forEach(([label, key, kind]) => {
         obj[label] = kind === "link" ? (row[key] || "") : stripTags(displayValue(row, key, kind));
       });
+      obj["Application version"] = APP_VERSION;
       obj["Display units"] = state.unitMode;
       return obj;
     }
@@ -1544,13 +1724,18 @@
         await navigator.clipboard.writeText(text);
         toast(message);
       } catch {
-        const textarea = document.createElement("textarea");
-        textarea.value = text;
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand("copy");
-        textarea.remove();
-        toast(message);
+        try {
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          document.body.appendChild(textarea);
+          textarea.select();
+          const copied = document.execCommand("copy");
+          textarea.remove();
+          if (!copied) throw new Error("Copy command failed");
+          toast(message);
+        } catch {
+          toast("Copy failed. Select and copy the value manually.");
+        }
       }
     }
 
@@ -1583,7 +1768,8 @@
       $("diameterFilter").value = params.get("diameter") || "";
       $("fluteFilter").value = params.get("flutes") || "";
       $("onlyProductLinks").checked = params.get("links") === "1";
-      if (params.get("sort")) state.sortKey = params.get("sort");
+      const allowedSortKeys = new Set([...document.querySelectorAll("th[data-sort]")].map(th => th.dataset.sort));
+      if (allowedSortKeys.has(params.get("sort"))) state.sortKey = params.get("sort");
       if (params.get("dir")) state.sortDir = params.get("dir") === "desc" ? "desc" : "asc";
       state.unitMode = $("unitMode").value;
     }
@@ -1615,7 +1801,7 @@
           <div class="source-item">
             <div>
               <strong>${safeText(source.family)}</strong><br>
-              ${source.url ? `<a href="${safeAttr(source.url)}" target="_blank" rel="noopener">${safeText(source.file)}</a>` : safeText(source.file)}
+              ${safeHttpUrl(source.url) ? `<a href="${safeAttr(safeHttpUrl(source.url))}" target="_blank" rel="noopener noreferrer">${safeText(source.file)}</a>` : safeText(source.file)}
               ${source.warnings?.length ? `<br><span class="muted">${safeText(source.warnings.slice(0, 2).join(" · "))}${source.warnings.length > 2 ? " …" : ""}</span>` : ""}
             </div>
             <span>${safeText(status)}</span>
@@ -1627,23 +1813,45 @@
     async function loadLocalFiles(files) {
       if (!files.length) return;
 
+      cancelActiveLoad();
+      $("reloadBtn").disabled = false;
+      $("reloadBtn").removeAttribute("aria-busy");
+      $("reloadBtn").textContent = "Reload online presets";
+
       const all = [];
       state.loadMode = "local";
       state.sources = [];
 
       for (const file of files) {
-        const text = await file.text();
         const family = inferFamily(file.name);
-        const source = { family, file: file.name, url: "", status: "loaded", rows: 0, warnings: [] };
-        const parsed = parseFile(source, text);
-        source.rows = parsed.rows.length;
-        source.warnings = parsed.warnings;
+        const source = { family, file: file.name, url: "", status: "loading", rows: 0, warnings: [] };
         state.sources.push(source);
-        all.push(...parsed.rows);
+        try {
+          const text = await file.text();
+          const parsed = parseFile(source, text);
+          source.status = "loaded";
+          source.rows = parsed.rows.length;
+          source.warnings = parsed.warnings;
+          all.push(...parsed.rows);
+        } catch (error) {
+          source.status = "error";
+          source.error = String(error.message || error);
+        }
       }
 
       state.rows = all;
-      setStatus("ready", `Loaded ${all.length.toLocaleString("en-US")} local preset rows`);
+      const failed = state.sources.filter(source => source.status === "error").length;
+      if (!all.length) {
+        state.filtered = [];
+        updateStats();
+        applyFilters(false);
+        renderSources();
+        setStatus("error", "Local CSV import did not contain usable preset rows.");
+        toast("No usable local preset rows were found.");
+        return;
+      }
+
+      setStatus(failed ? "warning" : "ready", `Loaded ${all.length.toLocaleString("en-US")} local preset rows${failed ? `; ${failed} file(s) failed` : ""}`);
       completeLoad();
       toast("Local CSV files loaded.");
     }
@@ -1662,13 +1870,11 @@
     }
 
     function wire() {
-      const filterIds = ["searchBox", "materialFilter", "categoryFilter", "diameterFilter", "fluteFilter", "onlyProductLinks"];
       const delayed = debounce(() => applyFilters(true), 120);
 
-      filterIds.forEach(id => {
-        $(id).addEventListener("input", delayed);
-        $(id).addEventListener("change", () => applyFilters(true));
-      });
+      $("searchBox").addEventListener("input", delayed);
+      ["materialFilter", "categoryFilter", "diameterFilter", "fluteFilter", "onlyProductLinks"]
+        .forEach(id => $(id).addEventListener("change", () => applyFilters(true)));
 
       $("unitMode").addEventListener("change", () => {
         state.unitMode = $("unitMode").value;
@@ -1697,7 +1903,10 @@
       $("closeHelpBtn").addEventListener("click", () => $("helpDialog").close());
       $("closeDetailBtn").addEventListener("click", () => $("detailDialog").close());
 
-      $("localFiles").addEventListener("change", event => loadLocalFiles([...event.target.files]));
+      $("localFiles").addEventListener("change", async event => {
+        await loadLocalFiles([...event.target.files]);
+        event.target.value = "";
+      });
 
       document.querySelector("#toolTable").addEventListener("click", event => {
         const rowEl = event.target.closest("tr[data-id]");
@@ -1706,9 +1915,31 @@
         if (row) openDetail(row);
       });
 
+      document.querySelector("#toolTable").addEventListener("keydown", event => {
+        const rowEl = event.target.closest("tr[data-id]");
+        if (!rowEl) return;
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          const rows = [...document.querySelectorAll("#toolTable tbody tr[data-id]")];
+          const currentIndex = rows.indexOf(rowEl);
+          const nextIndex = event.key === "ArrowDown"
+            ? Math.min(currentIndex + 1, rows.length - 1)
+            : Math.max(currentIndex - 1, 0);
+          if (nextIndex !== currentIndex) {
+            event.preventDefault();
+            rowEl.tabIndex = -1;
+            rows[nextIndex].tabIndex = 0;
+            rows[nextIndex].focus();
+          }
+          return;
+        }
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        const row = getRowById(rowEl.dataset.id);
+        if (row) openDetail(row);
+      });
+
       document.querySelectorAll("th[data-sort]").forEach(th => {
-        th.addEventListener("click", event => {
-          event.stopPropagation();
+        const activateSort = () => {
           const key = th.dataset.sort;
           if (state.sortKey === key) state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
           else {
@@ -1716,6 +1947,15 @@
             state.sortDir = "asc";
           }
           applyFilters(true);
+        };
+        th.addEventListener("click", event => {
+          event.stopPropagation();
+          activateSort();
+        });
+        th.addEventListener("keydown", event => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          activateSort();
         });
       });
 
