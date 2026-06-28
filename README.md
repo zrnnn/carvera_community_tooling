@@ -9,6 +9,13 @@ A searchable, single-page reference for Carvera and Carvera Air Fusion 360 tool 
 
 The application loads community-maintained CSV exports from [Carvera Community Profiles](https://github.com/Carvera-Community/Carvera_Community_Profiles). It does not modify the source presets.
 
+## Repository-only exports
+
+The [`kirimoto`](kirimoto/) directory contains a directly importable
+Kiri:Moto library for all 91 individual tools with a 3.175 mm (1/8 inch)
+shank in Makera's current official CNC-bit catalog. This download is kept
+in the repository and is not part of the website interface.
+
 ## Features
 
 - Search and filters for material, category, diameter, flute count, and product links

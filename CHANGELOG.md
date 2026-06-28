@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+### Added
+
+- Repository-only Kiri:Moto 4.7.0 library with all 91 individual tools in
+  Makera's current official 3.175 mm catalog
+- Human-readable JSON control copy and deterministic library generator
+- Automated payload, schema, geometry, official override, and community CSV
+  verification
+- Detailed Kiri:Moto field mapping, source coverage, import instructions,
+  ATC-number warning, and geometry limitation documentation
+
 ## [1.0.0] - 2026-06-27
 
 ### Added
